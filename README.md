@@ -1,0 +1,60 @@
+# Ghidra 解析ワークスペース (aw + Claude Code + Ghidra MCP)
+
+[aw](https://github.com/konono/aw) のコンテナで Claude Code を起動し、Ghidra MCP ([pyghidra-mcp](https://github.com/clearbluejar/pyghidra-mcp)) を使ってバイナリを解析するためのワークスペース。
+
+- Ghidra 12.2 / pyghidra-mcp 0.3.0 / Java (Temurin 25)
+- linux/amd64, linux/arm64 で動く (arm64 ではデコンパイラをソースからビルドする)
+
+## 使い方
+
+解析したいバイナリを `samples/` に置いてから、どちらかで起動する。
+
+### A. すぐ試す: `aw claude`
+
+```bash
+aw claude
+```
+
+aw の公式イメージで起動し、起動時に `mise install` → `mise run setup` が Ghidra のダウンロード、
+デコンパイラのビルド (arm64 のみ)、pyghidra-mcp のインストールを行う。準備は不要だが、コンテナを作るたびに数分かかる。
+
+### B. 繰り返し使う: `aw ghidra`
+
+```bash
+aw build ghidra   # 初回と、Dockerfile / mise.toml を変えたときだけ
+aw ghidra
+```
+
+`docker/ghidra/Dockerfile` で Ghidra と pyghidra-mcp を焼き込んだイメージを作る。`aw build` は mise のツール (Java など) も
+焼き込み、ビルドしたイメージ名を `.aw.yml` の `image:` に書き足す。以降の起動ではインストールが走らないのですぐ使える。
+
+### 解析を始める
+
+claude が立ち上がったら `/mcp` で `ghidra` が connected になっていることを確かめる
+(`.mcp.json` のサーバの承認を求められたら承認する)。例えば次のように頼む。
+
+```
+samples/foo を Ghidra に取り込んで、main 関数から処理の流れを調べて
+```
+
+## ファイル構成
+
+| パス | 役割 |
+|---|---|
+| `.aw.yml` | aw のプロファイル `ghidra` (カスタム Dockerfile を使う) |
+| `docker/ghidra/Dockerfile` | 公式の aw-claude イメージに Ghidra と pyghidra-mcp を焼き込む |
+| `mise.toml` | Java / Python / uv と Ghidra の版。`mise install` 後に `mise run setup` が走る |
+| `packages.txt` | コンテナに入れる OS パッケージ (aw が起動時に入れる) |
+| `scripts/setup-ghidra.sh` | Ghidra と pyghidra-mcp の環境構築 (済んでいる手順は飛ばす) |
+| `scripts/ghidra-mcp.sh` | `.mcp.json` から呼ばれ、pyghidra-mcp を stdio で起動する |
+| `scripts/check-ghidra-mcp.py` | MCP サーバの起動確認 (setup から呼ばれる) |
+| `.mcp.json` | Claude Code に `ghidra` サーバを登録する (`setup-ghidra.sh` が `.claude/settings.local.json` で承認済みにする) |
+| `CLAUDE.md` | Claude Code 向けの MCP の使い方メモ |
+
+`samples/` (バイナリ)、`work/` (Ghidra プロジェクト)、`tools/` は各自の環境で作られるもので、共有しない。
+
+## 注意
+
+- 同じディレクトリで 2 つの claude / aw コンテナを同時に動かすと、後から起動した方の MCP は Ghidra プロジェクトのロックが取れずに失敗する
+- Ghidra の版を上げるときは `mise.toml` の `[env]` と `docker/ghidra/Dockerfile` の `ARG` を揃え、`aw build ghidra` し直す
+- aw を使わない場合も、mise があれば `mise install` (または `mise run setup`) で同じ環境を作れる。Ghidra は `~/.local/share/ghidra-tools` に入る

@@ -1,0 +1,8 @@
+# 解析対象のバイナリ (各自で用意する)
+samples/
+# Ghidra プロジェクト (MCP が取り込んだバイナリと解析結果)
+work/
+# aw を使わずに mise run setup したときの Ghidra 本体
+tools/
+# 各自のローカル設定 (setup-ghidra.sh が作る)
+.claude/settings.local.json

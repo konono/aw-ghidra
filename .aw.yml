@@ -1,0 +1,5 @@
+profiles:
+  ghidra:
+    launch: claude
+    # Ghidra と Ghidra MCP を焼き込んだイメージ。aw build ghidra でビルドすると image: が書き足される
+    dockerfile: docker/ghidra/Dockerfile

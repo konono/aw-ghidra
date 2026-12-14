@@ -1,0 +1,4 @@
+unzip
+file
+binutils
+python3

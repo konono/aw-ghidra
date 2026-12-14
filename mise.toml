@@ -1,0 +1,19 @@
+[tools]
+java = "temurin-25"  # Ghidra 12.2 は application.java.min=25
+python = "3.12"  # pyghidra-mcp 用 (JPype の wheel は 3.9〜3.13)
+uv = "0.13"  # pyghidra-mcp の venv 作成に使う
+
+[env]
+GHIDRA_VERSION = "12.2"
+GHIDRA_RELEASE_DATE = "20261016"
+GHIDRA_SHA256 = "2c2cd776db3c1f6a097ba418922378ac3649cadd5e844a6f5f088ae628a7be67"
+GHIDRA_TOOLS_DIR = "{{env.HOME}}/.local/share/ghidra-tools"
+GHIDRA_INSTALL_DIR = "{{env.GHIDRA_TOOLS_DIR}}/ghidra_{{env.GHIDRA_VERSION}}_PUBLIC"
+PYGHIDRA_MCP_VERSION = "0.3.0"
+
+[tasks.setup]
+description = "Ghidra のダウンロード・展開、デコンパイラのビルド (必要時)、Ghidra MCP のインストール"
+run = "bash {{config_root}}/scripts/setup-ghidra.sh"
+
+[hooks]
+postinstall = "mise run setup"
