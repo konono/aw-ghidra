@@ -5,6 +5,35 @@
 - Ghidra 12.2 / pyghidra-mcp 0.3.0 / Java (Temurin 25)
 - linux/amd64, linux/arm64 で動く (arm64 ではデコンパイラをソースからビルドする)
 
+## aw のインストール
+
+前提として、[Podman](https://podman.io/docs/installation) か [Docker](https://docs.docker.com/get-docker/) が必要
+(aw のデフォルトは Podman。Docker を使う場合は `~/.config/aw/config.yml` に `container_runtime: docker` を書く)。
+
+```bash
+# Go 1.25+ がある場合
+go install github.com/konono/aw@latest
+
+# Go がない場合 (GitHub Releases のバイナリを ~/.local/bin に入れる。linux / macOS, amd64 / arm64)
+curl -fsSL https://raw.githubusercontent.com/konono/aw/main/install.sh | bash
+```
+
+Linux で Podman をルートレスで使う場合は、先に次を実行しておく (しないとイメージのビルドが `Permission denied` で失敗する)。
+
+```bash
+sudo loginctl enable-linger $(whoami)
+```
+
+コンテナ内の Claude Code はホストとは別に認証が要る。最初に一度だけ実行する (トークンは `~/.agent-workspace/claude/` に残る)。
+
+```bash
+aw auth login claude
+aw doctor   # ランタイム・認証・設定をまとめて確認
+```
+
+このディレクトリで初めて aw を起動すると、`.aw.yml` の `dockerfile:` を信頼するか聞かれるので `y` と答える。
+詳しくは [aw の README](https://github.com/konono/aw) を参照。
+
 ## 使い方
 
 解析したいバイナリを `samples/` に置いてから、どちらかで起動する。
