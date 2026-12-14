@@ -18,11 +18,35 @@ go install github.com/konono/aw@latest
 curl -fsSL https://raw.githubusercontent.com/konono/aw/main/install.sh | bash
 ```
 
-Linux で Podman をルートレスで使う場合は、先に次を実行しておく (しないとイメージのビルドが `Permission denied` で失敗する)。
+### Linux でルートレス Podman を使う場合だけ: linger を有効にする
+
+ルートレス Podman は systemd のユーザーセッションを使うので、SSH ログインなどでセッションがないとイメージのビルドが
+`sd-bus call: Interactive authentication required.: Permission denied` で失敗する。それを防ぐ設定で、どこで要るかは環境で変わる。
+
+| 環境 | 必要か | 実行する場所 |
+|---|---|---|
+| Linux で Podman を直接使う (ルートレス) | 必要 | その Linux マシンのターミナル。aw を実行するユーザーで (コンテナの中ではない) |
+| Linux で Podman を root で使う / Docker を使う | 不要 | — |
+| macOS / Windows の Podman (podman machine) | 不要 | — (VM の `core` ユーザーは最初から linger が有効) |
+| macOS / Windows の Docker Desktop | 不要 | — |
+
+Linux マシンで次を実行する。一度実行すれば再起動後も有効。
 
 ```bash
-sudo loginctl enable-linger $(whoami)
+podman info --format '{{.Host.Security.Rootless}}'   # true ならルートレス
+loginctl show-user "$(whoami)" -p Linger              # Linger=yes なら設定済み
+sudo loginctl enable-linger "$(whoami)"               # Linger=no のときだけ
 ```
+
+macOS / Windows でも同じエラーが出たら、podman machine の VM の中で確かめる。`$(whoami)` と書くと手元の Mac / Windows の
+ユーザー名に展開されてしまうので、VM のユーザー名 `core` をそのまま書く。
+
+```bash
+podman machine ssh 'loginctl show-user core -p Linger'
+podman machine ssh 'sudo loginctl enable-linger core'   # Linger=no のときだけ
+```
+
+### Claude Code の認証
 
 コンテナ内の Claude Code はホストとは別に認証が要る。最初に一度だけ実行する (トークンは `~/.agent-workspace/claude/` に残る)。
 
