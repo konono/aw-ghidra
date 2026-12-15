@@ -104,10 +104,11 @@ samples/foo を Ghidra に取り込んで、main 関数から処理の流れを�
 | `.mcp.json` | Claude Code に `ghidra` サーバを登録する (`setup-ghidra.sh` が `.claude/settings.local.json` で承認済みにする) |
 | `CLAUDE.md` | Claude Code 向けの MCP の使い方メモ |
 
-`samples/` (バイナリ)、`work/` (Ghidra プロジェクト)、`tools/` は各自の環境で作られるもので、共有しない。
+`samples/` (バイナリ)、`work/` (Ghidra プロジェクト)、`tools/` (旧版の setup が作った Ghidra 本体) は各自の環境で作られるもので、共有しない。
 
 ## 注意
 
 - 同じディレクトリで 2 つの claude / aw コンテナを同時に動かすと、後から起動した方の MCP は Ghidra プロジェクトのロックが取れずに失敗する
 - Ghidra の版を上げるときは `mise.toml` の `[env]` と `docker/ghidra/Dockerfile` の `ARG` を揃え、`aw build ghidra` し直す
 - aw を使わない場合も、mise があれば `mise install` (または `mise run setup`) で同じ環境を作れる。Ghidra は `~/.local/share/ghidra-tools` に入る
+- ホストで `claude` を直接起動すると、ホストに環境がない (`mise install` していない) 場合は `ghidra` MCP が `CONNECTION_CLOSED` で接続できない。aw のコンテナの中で使うか、ホストでも `mise install` する。コンテナ内で作った `tools/` の venv はホスト (特に macOS) では動かない
